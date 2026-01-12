@@ -5,6 +5,8 @@ const TelegramBot = require('node-telegram-bot-api');
 const ytdlp = require('yt-dlp-exec');
 const path = require('path');
 const fs = require('fs');
+const isValidUrl = require('./utils/isValidUrl');
+const extractInstagramUrl = require('./utils/extractInstagramUlr');
 
 const BOT_TOKEN = process.env.BOT_TOKEN;
 const bot = new TelegramBot(BOT_TOKEN, { polling: true });
@@ -15,6 +17,13 @@ if (!fs.existsSync(DOWNLOAD_DIR)) fs.mkdirSync(DOWNLOAD_DIR);
 bot.on('message', async (msg) => {
     const chatId = msg.chat.id;
     const text = msg.text;
+
+    if (!isValidUrl(text)) {
+        return bot.sendMessage(chatId, "Siz to'g'ri link yubormadingiz")
+    }
+
+    let instaUrl = extractInstagramUrl(text);
+    if (!instaUrl) return bot.sendMessage(chatId, 'Bu instagram reels url emas!')
 
     if (!text || !text.includes('instagram.com')) {
         return bot.sendMessage(chatId, 'Iltimos, Instagram video link yuboring.');
